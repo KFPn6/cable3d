@@ -1,0 +1,2070 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>セミリジッド 曲げ完成形</title>
+<style>
+  :root {
+    --bg: #e8e4dc;
+    --panel: #f7f4ee;
+    --ink: #1d1a16;
+    --muted: #6d675e;
+    --line: #d5cfc3;
+    --accent: #8c3d1e;
+    --arc: #c47a2a;
+    --ok: #1f6b45;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Yu Gothic UI", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: 460px 1fr;
+    height: 100%;
+  }
+  aside {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 18px 16px 28px;
+    overflow: auto;
+  }
+  h1 { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
+  .lead { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0 0 14px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font: inherit;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .check { display: flex; gap: 8px; align-items: center; margin: 10px 0; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  #pts { table-layout: fixed; }
+  #pts th:nth-child(1), #pts td:nth-child(1) { width: 22px; }
+  #pts th:nth-child(2), #pts td:nth-child(2),
+  #pts th:nth-child(3), #pts td:nth-child(3),
+  #pts th:nth-child(4), #pts td:nth-child(4),
+  #pts th:nth-child(5), #pts td:nth-child(5) { width: 22%; }
+  #pts th:nth-child(6), #pts td:nth-child(6) { width: 28px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 3px 2px; text-align: right; }
+  th { color: var(--muted); font-weight: 600; text-align: right; }
+  td input { width: 100%; text-align: right; padding: 3px 4px; box-sizing: border-box; }
+  #pts input[type="number"] {
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  #pts input[type="number"]::-webkit-outer-spin-button,
+  #pts input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  #pts .no { text-align: center; }
+  #pts tr.picked { background: #efe8df; }
+  #pts tr.picked input { background: #efe8df; }
+  button.del { padding: 3px 0; width: 28px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  button {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .extract {
+    margin: 14px 0 8px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+  }
+  .extract h2 { font-size: 13px; margin: 0 0 8px; }
+  .status { font-size: 12px; color: var(--muted); margin: 6px 0; min-height: 1.2em; }
+  .status.err { color: var(--accent); }
+  .status.ok { color: var(--ok); }
+  #segTable { font-size: 11px; }
+  #segTable input[type="text"], #segTable input[type="number"] { padding: 2px 3px; font-size: 11px; }
+  #segTable input[type="number"] {
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  #segTable input[type="number"]::-webkit-outer-spin-button,
+  #segTable input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  #segTable .ref { text-align: center; }
+  #previewBox { margin-top: 8px; max-height: 160px; overflow: auto; }
+  #previewBox img { max-width: 100%; border: 1px solid var(--line); margin-bottom: 6px; display: block; }
+  #previewLightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(20, 18, 14, 0.88);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  #previewLightbox.open { display: flex; }
+  #previewLightbox .lb-inner {
+    position: relative;
+    max-width: min(96vw, 1400px);
+    max-height: 92vh;
+    background: #111;
+    border-radius: 6px;
+    overflow: auto;
+    padding: 12px;
+  }
+  #previewLightbox img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(92vh - 48px);
+    margin: 0 auto 10px;
+    background: #fff;
+  }
+  #previewLightbox .lb-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+  }
+  #partCandidates {
+    list-style: none; margin: 6px 0 0; padding: 0;
+    max-height: 140px; overflow: auto;
+    border: 1px solid var(--line); border-radius: 4px; background: #fff;
+  }
+  #partCandidates:empty { display: none; }
+  #partCandidates li {
+    padding: 6px 8px; font-size: 12px; cursor: pointer;
+    border-bottom: 1px solid var(--line);
+  }
+  #partCandidates li:last-child { border-bottom: none; }
+  #partCandidates li:hover, #partCandidates li.selected { background: #efe8df; }
+  #partCandidates .meta { color: var(--muted); font-size: 11px; }
+  select#savedSelect {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font: inherit;
+  }
+  textarea#dimNotes {
+    width: 100%; min-height: 44px; resize: vertical;
+    border: 1px solid var(--line); border-radius: 4px;
+    font: inherit; padding: 6px 8px; margin-top: 4px;
+  }
+  .total { font-size: 22px; font-weight: 700; margin: 8px 0 2px; }
+  .total span { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .warn { color: var(--accent); font-size: 12px; margin: 4px 0; }
+  .result { width: 100%; font-size: 11px; margin-top: 8px; }
+  .result th, .result td { padding: 3px 4px; }
+  main { min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  .stage { position: relative; flex: 1 1 240px; min-height: 220px; }
+  canvas { width: 100%; height: 100%; display: block; background: #f3f0ea; }
+  .report {
+    flex: 1 1 280px;
+    overflow: auto;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    padding: 14px 18px 28px;
+  }
+  .sheet { margin: 0 0 26px; }
+  .sheet h2 { font-size: 15px; text-align: center; margin: 0 0 6px; font-weight: 700; white-space: nowrap; }
+  .sheet .meta { font-size: 13px; margin: 0 0 8px; white-space: nowrap; }
+  .sheet table { width: auto; font-size: 12px; border-collapse: collapse; }
+  .sheet th, .sheet td { border-bottom: 1px solid #eee; padding: 2px 10px; text-align: right; white-space: nowrap; }
+  .sheet th { color: var(--muted); font-weight: 600; }
+  .note { color: var(--muted); font-size: 12px; margin: 6px 0; }
+  .hint {
+    position: absolute; left: 12px; bottom: 10px;
+    font-size: 12px; color: var(--muted);
+    background: rgba(247,244,238,.85); padding: 4px 8px; border-radius: 4px;
+  }
+  .legend {
+    position: absolute; right: 12px; top: 12px;
+    font-size: 12px; background: rgba(247,244,238,.9);
+    border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
+  }
+  .sw { display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; }
+  .viewbar {
+    position: absolute; left: 12px; top: 12px; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 4px;
+    max-width: calc(100% - 150px);
+  }
+  .viewbar button {
+    padding: 4px 8px;
+    font-size: 12px;
+    background: rgba(247,244,238,.92);
+  }
+  .viewbar button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  #coordLoad {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    color: #f6f1e8;
+    background:
+      radial-gradient(ellipse at 50% 38%, rgba(196, 122, 42, 0.22), transparent 52%),
+      radial-gradient(ellipse at 12% 88%, rgba(140, 61, 30, 0.28), transparent 42%),
+      #14110e;
+    overflow: hidden;
+  }
+  #coordLoad[hidden] { display: none !important; }
+  #coordLoad .cl-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(246, 241, 232, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(246, 241, 232, 0.045) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 74%);
+    pointer-events: none;
+  }
+  #coordLoad .cl-panel {
+    position: relative;
+    width: min(860px, 100%);
+    max-height: 100%;
+    padding: 22px 28px 18px;
+    text-align: center;
+  }
+  #coordLoad .cl-mark {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid rgba(231, 192, 137, 0.85);
+  }
+  #coordLoad .cl-mark.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+  #coordLoad .cl-mark.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+  #coordLoad .cl-mark.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+  #coordLoad .cl-mark.br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+  #coordLoad .cl-art {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    min-height: 0;
+    margin: 0 auto 8px;
+  }
+  #coordLoad .cl-art[hidden] { display: none !important; }
+  #coordLoad .cl-sheet {
+    position: relative;
+    background: #f7f4ee;
+    border: 1px solid #e7c089;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(231, 192, 137, 0.12);
+    overflow: hidden;
+  }
+  #coordLoad .cl-sheet img {
+    display: block;
+    max-width: min(28vw, 240px);
+    max-height: min(26vh, 220px);
+    object-fit: contain;
+    background: #fff;
+  }
+  #coordLoad .cl-sheet .cl-sweep {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 28%;
+    background: linear-gradient(180deg, transparent, rgba(231, 192, 137, 0.45), transparent);
+    animation: clSweep 2.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  #coordLoad .cl-cable {
+    width: min(520px, 100%);
+    height: 108px;
+    margin: 2px auto 0;
+    overflow: visible;
+  }
+  #coordLoad .cl-ghost,
+  #coordLoad .cl-line {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #coordLoad .cl-ghost {
+    stroke: rgba(231, 192, 137, 0.22);
+    stroke-width: 7;
+  }
+  #coordLoad .cl-line {
+    stroke: #f0d7a8;
+    stroke-width: 4.5;
+    stroke-dasharray: 640;
+    stroke-dashoffset: 640;
+    filter: drop-shadow(0 0 8px rgba(196, 122, 42, 0.85));
+    animation: clDraw 5.2s ease-in-out infinite;
+  }
+  #coordLoad .cl-node {
+    fill: #fff8ee;
+    opacity: 0;
+    animation: clNode 5.2s ease-in-out infinite;
+  }
+  #coordLoad .cl-node.n2 { animation-delay: 0.55s; }
+  #coordLoad .cl-node.n3 { animation-delay: 1.15s; }
+  #coordLoad .cl-node.n4 { animation-delay: 1.75s; }
+  #coordLoad .cl-node.n5 { animation-delay: 2.35s; }
+  #coordLoad .cl-kicker {
+    margin: 10px 0 0;
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    color: #e7c089;
+  }
+  #coordLoad .cl-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #e7c089;
+    box-shadow: 0 0 10px #c47a2a;
+    vertical-align: 1px;
+    animation: clPulse 1.4s ease-in-out infinite;
+  }
+  #coordLoad h2 {
+    margin: 6px 0 0;
+    font-size: clamp(20px, 2.2vw, 26px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+  }
+  #coordLoad .cl-part {
+    margin: 8px 0 0;
+    font-size: 18px;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: #f0d7a8;
+  }
+  #coordLoad .cl-part:empty { display: none; }
+  #coordLoad .cl-steps {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+  }
+  #coordLoad .cl-steps li {
+    position: relative;
+    font-size: 13px;
+    color: rgba(246, 241, 232, 0.32);
+    letter-spacing: 0.06em;
+  }
+  #coordLoad .cl-steps li.done { color: #c47a2a; }
+  #coordLoad .cl-steps li.on { color: #fff6e8; }
+  #coordLoad .cl-steps li.on::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -5px;
+    height: 2px;
+    background: #e7c089;
+    box-shadow: 0 0 8px #c47a2a;
+  }
+  #coordLoad .cl-time {
+    margin: 16px 0 0;
+    font-size: 13px;
+    color: rgba(246, 241, 232, 0.62);
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes clDraw {
+    0% { stroke-dashoffset: 640; }
+    58% { stroke-dashoffset: 0; }
+    82% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -640; }
+  }
+  @keyframes clNode {
+    0%, 10% { opacity: 0; }
+    22%, 78% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes clSweep {
+    0% { top: -30%; }
+    100% { top: 110%; }
+  }
+  @keyframes clPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #coordLoad .cl-line { stroke-dashoffset: 0; animation: none; }
+    #coordLoad .cl-node { opacity: 1; animation: none; }
+    #coordLoad .cl-sweep, #coordLoad .cl-dot { animation: none; }
+  }
+  @page { size: A4 portrait; margin: 12mm; }
+  @media print {
+    html, body { height: auto; overflow: visible; display: block; background: #fff; }
+    aside, .stage, .no-print { display: none !important; }
+    main { display: block; }
+    .report { overflow: visible; height: auto; border: none; padding: 0; }
+    .sheet { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>セミリジッド 曲げ完成形</h1>
+  <p class="lead">図面から寸法を読み、交点座標を計算します。計算は245.bas相当で、印刷3種を下に出します。</p>
+
+  <div class="extract no-print">
+    <h2>図面から寸法を読む</h2>
+    <label>品番（IBM i 図面）</label>
+    <div class="row2">
+      <input id="partQuery" type="text" value="" placeholder="例: 02YE104">
+      <button type="button" id="searchPartsBtn">検索</button>
+    </div>
+    <ul id="partCandidates"></ul>
+    <label>または 図面 PDF / 画像</label>
+    <input id="drawingFile" type="file" accept=".pdf,image/png,image/jpeg,image/webp">
+    <div class="actions">
+      <button type="button" id="coordsFromPartBtn" class="primary" disabled>座標取得</button>
+      <button type="button" id="previewLargeBtn" disabled>図面を大画面表示</button>
+    </div>
+    <div class="status" id="extractStatus"></div>
+    <div id="previewBox"></div>
+    <label>品番（抽出結果）</label>
+    <input id="dimPart" type="text" value="">
+    <label>曲げ半径</label>
+    <input id="dimR" type="number" step="0.01" value="">
+    <label>メモ</label>
+    <textarea id="dimNotes"></textarea>
+    <label>経路区間（reference は座標化しない）</label>
+    <table id="segTable">
+      <thead>
+        <tr>
+          <th>#</th><th>axis</th><th>L</th><th>dx</th><th>dy</th><th>dz</th><th>参</th><th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="actions">
+      <button type="button" id="addSeg">区間追加</button>
+    </div>
+    <div class="status" id="dimStatus"></div>
+    <label>保存済み結果</label>
+    <select id="savedSelect">
+      <option value="">（なし）</option>
+    </select>
+    <div class="actions">
+      <button type="button" id="deleteSavedBtn">削除</button>
+    </div>
+    <div class="status" id="savedStatus"></div>
+  </div>
+
+  <div id="coordLoad" class="no-print" hidden role="status" aria-label="座標を取得しています。終わるまで画面は操作できません。">
+    <div class="cl-grid" aria-hidden="true"></div>
+    <div class="cl-panel" aria-hidden="true">
+      <div class="cl-mark tl" aria-hidden="true"></div>
+      <div class="cl-mark tr" aria-hidden="true"></div>
+      <div class="cl-mark bl" aria-hidden="true"></div>
+      <div class="cl-mark br" aria-hidden="true"></div>
+      <div class="cl-art" id="coordLoadArt" hidden></div>
+      <svg class="cl-cable" viewBox="0 0 420 150" aria-hidden="true">
+        <path class="cl-ghost" d="M22 118 H96 C132 118 132 86 168 78 H236 C276 70 286 42 324 38 H398"></path>
+        <path class="cl-line" d="M22 118 H96 C132 118 132 86 168 78 H236 C276 70 286 42 324 38 H398"></path>
+        <circle class="cl-node n1" cx="22" cy="118" r="4.5"></circle>
+        <circle class="cl-node n2" cx="96" cy="118" r="4.5"></circle>
+        <circle class="cl-node n3" cx="168" cy="78" r="4.5"></circle>
+        <circle class="cl-node n4" cx="250" cy="70" r="4.5"></circle>
+        <circle class="cl-node n5" cx="398" cy="38" r="4.5"></circle>
+      </svg>
+      <p class="cl-kicker"><span class="cl-dot"></span>座標取得</p>
+      <h2>図面から交点を起こしています</h2>
+      <p class="cl-part" id="coordLoadPart"></p>
+      <ol class="cl-steps" id="coordLoadSteps">
+        <li>図面を送る</li>
+        <li>寸法を読む</li>
+        <li>区間を決める</li>
+        <li>交点を計算する</li>
+      </ol>
+      <p class="cl-time" id="coordLoadTime">0秒</p>
+    </div>
+  </div>
+
+  <div id="previewLightbox" class="no-print" aria-hidden="true">
+    <div class="lb-inner">
+      <button type="button" class="lb-close" id="previewLightboxClose">閉じる</button>
+      <div id="previewLightboxBody"></div>
+    </div>
+  </div>
+
+  <label>品番</label>
+  <input id="part" type="text" value="02YE104-00">
+  <div class="row2">
+    <div>
+      <label>図面の半径 R (mm)</label>
+      <input id="drawingR" type="number" step="0.01" value="10">
+    </div>
+    <div>
+      <label>実際の曲げ半径 NR (mm)</label>
+      <input id="nr" type="number" step="0.01" value="10">
+    </div>
+  </div>
+  <label class="check"><input id="useR" type="checkbox"> 各点の図面半径 R(I) で曲げる（KR=1）</label>
+  <label>交点座標 (mm)</label>
+  <table id="pts">
+    <thead>
+      <tr><th></th><th>X</th><th>Y</th><th>Z</th><th>R(I)</th><th></th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div class="actions">
+    <button type="button" id="add">点を追加</button>
+  </div>
+  <div class="actions no-print">
+    <button type="button" id="printBtn" class="primary">結果を印刷</button>
+  </div>
+  <div class="total" id="total">— <span>mm 全長</span></div>
+  <div id="warns"></div>
+</aside>
+<main>
+  <div class="stage">
+  <canvas id="view"></canvas>
+  <div class="viewbar">
+    <button type="button" data-view="front">正面</button>
+    <button type="button" data-view="back">背面</button>
+    <button type="button" data-view="top">上</button>
+    <button type="button" data-view="bottom">下</button>
+    <button type="button" data-view="left">左</button>
+    <button type="button" data-view="right">右</button>
+    <button type="button" id="turnLeftBtn" title="画面を左へ90度回転">左90°</button>
+    <button type="button" id="turnRightBtn" title="画面を右へ90度回転">右90°</button>
+    <button type="button" id="fitBtn">全体</button>
+    <button type="button" id="orthoBtn" aria-pressed="false">正投影</button>
+  </div>
+  <div class="legend">
+    <div><span class="sw" style="background:#8c3d1e"></span>直線部</div>
+    <div><span class="sw" style="background:#c47a2a"></span>円弧</div>
+    <div><span class="sw" style="background:#7d8b99"></span>交点を結ぶ直線</div>
+  </div>
+  <div class="hint">ドラッグで回転、ホイールで拡大、右ドラッグで移動。点クリックで座標行を選ぶ</div>
+  </div>
+  <div class="report" id="report"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="bend.js"></script>
+<script src="dimensionsToCoords.js"></script>
+<script>
+if (window["pdfjsLib"]) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+var cam = { yaw: -0.7, pitch: 0.45, roll: 0, dist: 220, panX: 0, panY: 0, zoom: 1, ortho: false };
+var VIEWS = {
+  front:   { yaw: 0, pitch: 0, ortho: true },
+  back:    { yaw: Math.PI, pitch: 0, ortho: true },
+  /* 上面は画面上を +Z、右を +X にする。正投影なので真上から見た配置と同じ。 */
+  top:     { yaw: 0, pitch: -Math.PI / 2, ortho: true },
+  bottom:  { yaw: 0, pitch: Math.PI / 2, ortho: true },
+  left:    { yaw: Math.PI / 2, pitch: 0, ortho: true },
+  right:   { yaw: -Math.PI / 2, pitch: 0, ortho: true }
+};
+var shape = null;
+var picked = -1;
+var camToken = 0;
+var rollGoal = null;
+
+function el(id) { return document.getElementById(id); }
+
+/* file:// 直開きでも API に届くようにする */
+var API_BASE = (location.protocol === "file:")
+  ? "http://127.0.0.1:8767"
+  : "";
+function apiUrl(path) {
+  if (path.charAt(0) !== "/") path = "/" + path;
+  return API_BASE + path;
+}
+
+function rowHtml() {
+  return '<tr>' +
+    '<td class="no"></td>' +
+    '<td><input class="x" type="number" step="0.01"></td>' +
+    '<td><input class="y" type="number" step="0.01"></td>' +
+    '<td><input class="z" type="number" step="0.01"></td>' +
+    '<td><input class="r" type="number" step="0.01"></td>' +
+    '<td><button type="button" class="del" title="削除">×</button></td>' +
+    '</tr>';
+}
+
+function renumber() {
+  var rows = el("pts").querySelectorAll("tbody tr");
+  for (var i = 0; i < rows.length; i++) rows[i].querySelector(".no").textContent = String(i + 1);
+}
+
+function addPoint(x, y, z, r) {
+  var body = el("pts").querySelector("tbody");
+  body.insertAdjacentHTML("beforeend", rowHtml());
+  var tr = body.lastElementChild;
+  tr.querySelector(".x").value = x;
+  tr.querySelector(".y").value = y;
+  tr.querySelector(".z").value = z;
+  tr.querySelector(".r").value = r;
+  renumber();
+}
+
+function readPoints() {
+  var rows = el("pts").querySelectorAll("tbody tr");
+  var pts = [];
+  for (var i = 0; i < rows.length; i++) {
+    pts.push({
+      x: rows[i].querySelector(".x").value,
+      y: rows[i].querySelector(".y").value,
+      z: rows[i].querySelector(".z").value,
+      r: rows[i].querySelector(".r").value
+    });
+  }
+  return pts;
+}
+
+function fmt(n) {
+  if (!isFinite(n)) return "?";
+  return (Math.round(n * 100) / 100).toFixed(2);
+}
+
+function fmtLen(n) {
+  if (!isFinite(n)) return "?";
+  return (Math.round(n * 1000) / 1000).toFixed(3);
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>]/g, function (ch) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch];
+  });
+}
+
+function todayStamp() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return p(d.getFullYear() % 100) + "/" + p(d.getMonth() + 1) + "/" + p(d.getDate());
+}
+
+function cells(values) {
+  return values.map(function (v) { return "<td>" + v + "</td>"; }).join("");
+}
+
+function renderReport() {
+  var part = el("part").value || "";
+  var useDrawing = el("useR").checked;
+  var nrText = useDrawing ? " *** " : (" " + fmt(el("nr").value) + " ");
+  var coords = shape.coords || [];
+  var rows = shape.rows || [];
+  var coordRows = coords.map(function (c) {
+    return "<tr><td>" + c.no + "</td>" + cells([fmt(c.x), fmt(c.y), fmt(c.z), String(c.t), fmt(c.drawingR)]) + "</tr>";
+  }).join("");
+  var crossRows = coords.map(function (c) {
+    return "<tr><td>" + c.no + "</td>" + cells([fmt(c.x), fmt(c.y), fmt(c.z), fmt(c.yx), fmt(c.zx), fmt(c.zy), fmt(c.mr)]) + "</tr>";
+  }).join("");
+  var calcRows = rows.map(function (r) {
+    return "<tr><td>" + r.no + "</td>" + cells([
+      fmt(r.bendDeg), fmt(r.rotDeg), fmt(r.est), fmt(r.en), fmt(r.st), fmt(r.r), fmt(r.x), fmt(r.y), fmt(r.z)
+    ]) + "</tr>";
+  }).join("");
+  var head = rows.map(function (r) { return "<th>KAK(" + r.no + ")</th>"; }).join("");
+  function line(label, pick) {
+    return "<tr><th>" + label + "</th>" + rows.map(function (r) { return "<td>" + fmt(pick(r)) + "</td>"; }).join("") + "</tr>";
+  }
+  el("report").innerHTML =
+    '<section class="sheet">' +
+    '<h2>*********セミリジッドケーブルの曲げ計算***********</h2>' +
+    '<p class="meta">***座標値と交点座標値の表示***　品番 ' + esc(part) +
+    '　　' + todayStamp() + '(年-月-日)</p>' +
+    '<p class="note">0,直線の交点　　1,曲げの頂点　　2,曲げの開始　　3,曲げ終わり</p>' +
+    '<table><thead><tr><th>座標 No</th><th>座標値X</th><th>座標値Y</th><th>座標値Z</th><th>座標型T</th><th>図面半径</th></tr></thead><tbody>' +
+    coordRows + '</tbody></table>' +
+    '<h2>交点座標値の表示</h2>' +
+    '<table><thead><tr><th>座標 No</th><th>座標値X</th><th>座標値Y</th><th>座標値Z</th><th>Y/X(度)</th><th>Z/X(度)</th><th>Z/Y(度)</th><th>曲げ半径</th></tr></thead><tbody>' +
+    crossRows + '</tbody></table></section>' +
+    '<section class="sheet">' +
+    '<h2>***********計算結果***********</h2>' +
+    '<p class="meta">品番 ' + esc(part) + '　　曲げ半径' + nrText + 'mm　　全長の値は　' + fmtLen(shape.total) + ' mm</p>' +
+    '<table><thead><tr><th>No</th><th>曲げ deg</th><th>回転 deg</th><th>接線 mm</th><th>円周 mm</th><th>交点 mm</th><th>曲げR mm</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>' +
+    calcRows + '</tbody></table></section>' +
+    '<section class="sheet">' +
+    '<h2>***自動曲げ機のデータ***</h2>' +
+    '<p class="meta">品番 ' + esc(part) + '　　曲げ半径' + (useDrawing ? " *** " : ("=" + fmt(el("nr").value))) +
+    '　　全長=' + fmtLen(shape.total) + ' mm</p>' +
+    '<table><thead><tr><th></th>' + head + '</tr></thead><tbody>' +
+    line("Y mm", function (r) { return r.est; }) +
+    line("B deg", function (r) { return r.rotDeg; }) +
+    line("C deg", function (r) { return r.bendDeg; }) +
+    line("R mm", function (r) { return coords[r.no] ? coords[r.no].mr : 0; }) +
+    '</tbody></table>' +
+    '<p class="note">Bの値　マイナスは CCW、プラスは CW</p>' +
+    '<p class="note">Bの値が ±180 の場合、ライトハンドは CW 180、レフトハンドは CCW 180 が良い。</p>' +
+    '<p class="note">コネクタの種類による端末の加算寸法。01K0738(0012), 01K0581(0013) は -0.5。01K0527(0014) は -3.5。01K0582(0021) は +1.0。01K0737(0354) は +0.7。</p>' +
+    '</section>';
+}
+
+function redrawNumbers() {
+  var useDrawing = el("useR").checked;
+  shape = CableBend.compute({
+    points: readPoints(),
+    nr: el("nr").value,
+    drawingR: el("drawingR").value,
+    useDrawingRadius: useDrawing
+  });
+  el("total").innerHTML = fmtLen(shape.total) + ' <span>mm 全長</span>';
+  el("warns").innerHTML = shape.warnings.map(function (w) {
+    return '<div class="warn">' + w + '</div>';
+  }).join("");
+  renderReport();
+  draw();
+}
+
+function loadPoints(part, radius, pts) {
+  picked = -1;
+  el("part").value = part;
+  el("drawingR").value = String(radius);
+  el("nr").value = String(radius);
+  el("useR").checked = false;
+  el("pts").querySelector("tbody").innerHTML = "";
+  pts.forEach(function (p) { addPoint(p[0], p[1], p[2], p[3]); });
+  redrawNumbers();
+}
+
+var pendingImages = [];
+var selectedPart = "";
+var lastCoordsResult = null;
+
+function captureCurrentResult(extra) {
+  var dim = readDimensionsFromUi();
+  var pts = readPoints().map(function (p) {
+    return [Number(p.x) || 0, Number(p.y) || 0, Number(p.z) || 0, Number(p.r) || 0];
+  });
+  return Object.assign({
+    part: el("part").value.trim() || dim.part || "",
+    bendRadius: Number(el("drawingR").value) || dim.bendRadius || 0,
+    nr: Number(el("nr").value) || dim.bendRadius || 0,
+    dimensions: dim,
+    points: pts,
+    warnings: [],
+    model: (lastCoordsResult && lastCoordsResult.model) || "",
+    provider: (lastCoordsResult && lastCoordsResult.provider) || "",
+    source: "manual"
+  }, extra || {});
+}
+
+function applySavedResult(data) {
+  lastCoordsResult = data;
+  if (data.dimensions) fillDimensionsUi(data.dimensions);
+  var pts = data.points || [];
+  loadPoints(data.part || "", data.bendRadius || 0, pts);
+  if (pts.length >= 2) goView("front");
+}
+
+var FIXTURE_RESULTS = [
+  { id: "fixture:02YE104-00", label: "104 正解寸法（02YE104-00）" },
+  { id: "fixture:02YE324-00", label: "324 正解寸法（02YE324-00）" }
+];
+
+function isFixtureId(id) {
+  return String(id || "").indexOf("fixture:") === 0;
+}
+
+function fixtureNameFromId(id) {
+  return String(id || "").slice("fixture:".length);
+}
+
+async function loadFixtureDimensions(name) {
+  var res = await fetch(apiUrl("/fixtures/" + name + ".dimensions.json"));
+  if (!res.ok) throw new Error("フィクスチャを読めません: " + name);
+  return res.json();
+}
+
+async function loadFixtureAsSaved(name) {
+  try {
+    var dim = await loadFixtureDimensions(name);
+    fillDimensionsUi(dim);
+    var converted = DimensionsToCoords.toCoords(dim);
+    var pts = DimensionsToCoords.pointsToArrays(converted);
+    if (pts.length < 2) {
+      setStatus("savedStatus", converted.warnings.join(" / ") || "座標に変換できません", "err");
+      return;
+    }
+    lastCoordsResult = {
+      part: converted.part || name,
+      bendRadius: converted.bendRadius,
+      dimensions: dim,
+      points: pts,
+      warnings: converted.warnings || [],
+      model: "fixture",
+      provider: "local",
+      source: "fixture"
+    };
+    loadPoints(converted.part || name, converted.bendRadius || 0, pts);
+    goView("front");
+    setStatus("savedStatus", name + " 正解を読み込みました（保存はしません）", "ok");
+    setStatus("dimStatus", name + " の正解寸法・座標を反映しました。", "ok");
+  } catch (e) {
+    setStatus("savedStatus", e.message || String(e), "err");
+  }
+}
+
+function formatSavedAt(iso) {
+  var t = Date.parse(iso || "");
+  if (!isFinite(t)) return "";
+  var parts = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date(t));
+  function pick(type) {
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].type === type) return parts[i].value;
+    }
+    return "";
+  }
+  return pick("year") + "-" + pick("month") + "-" + pick("day") + " " +
+    pick("hour") + ":" + pick("minute") + ":" + pick("second");
+}
+
+async function refreshSavedList(selectId) {
+  var sel = el("savedSelect");
+  try {
+    var res = await fetch(apiUrl("/api/results"));
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    var cur = selectId || sel.value;
+    sel.innerHTML = '<option value="">（選択してください）</option>';
+    var results = (data.results || []).slice().sort(function (a, b) {
+      var ta = Date.parse(a.savedAt) || a.mtimeMs || 0;
+      var tb = Date.parse(b.savedAt) || b.mtimeMs || 0;
+      return tb - ta;
+    });
+    results.forEach(function (r) {
+      var opt = document.createElement("option");
+      opt.value = r.id;
+      var when = formatSavedAt(r.savedAt);
+      opt.textContent =
+        (r.part || "(品番なし)") +
+        " · " + (r.pointCount || 0) + "点" +
+        (r.model ? " · " + r.model : "") +
+        (when ? " · " + when : "");
+      sel.appendChild(opt);
+    });
+    FIXTURE_RESULTS.forEach(function (f) {
+      var opt = document.createElement("option");
+      opt.value = f.id;
+      opt.textContent = f.label;
+      sel.appendChild(opt);
+    });
+    if (cur) sel.value = cur;
+    var n = results.length;
+    setStatus("savedStatus", "保存 " + n + " 件 + 正解2件", "ok");
+  } catch (e) {
+    setStatus("savedStatus", fetchErrorHint(e), "err");
+  }
+}
+
+async function saveCurrentResult(source) {
+  var payload = captureCurrentResult({ source: source || "coords" });
+  if (!payload.points || payload.points.length < 2) {
+    setStatus("savedStatus", "保存する交点がありません（2点以上必要）", "err");
+    return null;
+  }
+  // 品番単位で上書き（重複防止）
+  if (payload.part) payload.id = payload.part;
+  try {
+    var res = await fetch(apiUrl("/api/results"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    lastCoordsResult = data;
+    await refreshSavedList(data.id);
+    setStatus("savedStatus", "保存しました: " + data.id, "ok");
+    return data;
+  } catch (e) {
+    setStatus("savedStatus", fetchErrorHint(e), "err");
+    return null;
+  }
+}
+
+async function loadSelectedSaved() {
+  var id = el("savedSelect").value;
+  if (!id) {
+    setStatus("savedStatus", "保存結果を選んでください。", "err");
+    return;
+  }
+  if (isFixtureId(id)) {
+    await loadFixtureAsSaved(fixtureNameFromId(id));
+    return;
+  }
+  try {
+    var res = await fetch(apiUrl("/api/results/" + encodeURIComponent(id)));
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    applySavedResult(data);
+    setStatus("savedStatus", "読み込み: " + id, "ok");
+    setStatus("dimStatus", "保存結果を反映しました: " + (data.part || id), "ok");
+  } catch (e) {
+    setStatus("savedStatus", fetchErrorHint(e), "err");
+  }
+}
+
+async function deleteSelectedSaved() {
+  var id = el("savedSelect").value;
+  if (!id) {
+    setStatus("savedStatus", "削除する結果を選んでください。", "err");
+    return;
+  }
+  if (isFixtureId(id)) {
+    setStatus("savedStatus", "正解寸法は削除できません。", "err");
+    return;
+  }
+  if (!confirm("削除しますか？\n" + id)) return;
+  try {
+    var res = await fetch(apiUrl("/api/results/" + encodeURIComponent(id)), { method: "DELETE" });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    await refreshSavedList("");
+    setStatus("savedStatus", "削除しました: " + id, "ok");
+  } catch (e) {
+    setStatus("savedStatus", fetchErrorHint(e), "err");
+  }
+}
+
+function setCoordsFromPartEnabled() {
+  el("coordsFromPartBtn").disabled = !(selectedPart || pendingImages.length);
+}
+
+function renderPartCandidates(parts) {
+  var list = el("partCandidates");
+  list.innerHTML = "";
+  (parts || []).forEach(function (p) {
+    var li = document.createElement("li");
+    li.dataset.part = p.part;
+    if (p.part === selectedPart) li.className = "selected";
+    li.innerHTML =
+      "<div>" + p.part + "</div>" +
+      '<div class="meta">' +
+      (p.fileName || "") +
+      (p.format ? " · " + p.format : "") +
+      (p.updated ? " · upd " + p.updated : "") +
+      "</div>";
+    list.appendChild(li);
+  });
+}
+
+async function selectPart(part) {
+  selectedPart = part || "";
+  setCoordsFromPartEnabled();
+  Array.prototype.forEach.call(el("partCandidates").children, function (li) {
+    li.classList.toggle("selected", li.dataset.part === selectedPart);
+  });
+  if (!selectedPart) return;
+  el("partQuery").value = selectedPart;
+  el("dimPart").value = selectedPart;
+  el("part").value = selectedPart;
+  pendingImages = [];
+  el("drawingFile").value = "";
+  setStatus("extractStatus", "図面を取得中… " + selectedPart);
+  try {
+    var url = apiUrl("/api/drawing?part=" + encodeURIComponent(selectedPart) + "&t=" + Date.now());
+    var res = await fetch(url);
+    if (!res.ok) {
+      var errBody = {};
+      try { errBody = await res.json(); } catch (e) {}
+      throw new Error(errBody.error || ("HTTP " + res.status));
+    }
+    var blob = await res.blob();
+    var objectUrl = URL.createObjectURL(blob);
+    showPreviews([objectUrl]);
+    setStatus("extractStatus", "図面プレビュー: " + selectedPart + "（座標取得できます）", "ok");
+  } catch (e) {
+    selectedPart = "";
+    setCoordsFromPartEnabled();
+    previewUrls = [];
+    el("previewBox").innerHTML = "";
+    setPreviewLargeEnabled();
+    setStatus("extractStatus", e.message || String(e), "err");
+  }
+}
+
+function fetchErrorHint(err) {
+  var msg = (err && err.message) || String(err || "");
+  if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(msg)) {
+    return msg +
+      " — API に届いていません。URL が http://127.0.0.1:8767/ か、" +
+      "node server.js 起動中かを確認（今の origin: " + location.origin + "）";
+  }
+  return msg;
+}
+
+async function searchParts() {
+  var q = el("partQuery").value.trim();
+  if (!q) {
+    setStatus("extractStatus", "品番を入力してください。", "err");
+    return;
+  }
+  el("searchPartsBtn").disabled = true;
+  setStatus("extractStatus", "検索中…");
+  try {
+    var res = await fetch(apiUrl("/api/parts?q=" + encodeURIComponent(q)));
+    var text = await res.text();
+    var data;
+    try { data = JSON.parse(text); } catch (parseErr) {
+      throw new Error("API応答がJSONではありません (HTTP " + res.status + ")。node server.js で開いてください。本文: " + text.slice(0, 80));
+    }
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    var parts = data.parts || [];
+    renderPartCandidates(parts);
+    if (!parts.length) {
+      selectedPart = "";
+      setCoordsFromPartEnabled();
+      setStatus("extractStatus", "候補なし: " + q, "err");
+      return;
+    }
+    setStatus("extractStatus", parts.length + " 件。候補をクリックしてプレビュー。", "ok");
+    if (parts.length === 1) await selectPart(parts[0].part);
+  } catch (e) {
+    setStatus("extractStatus", fetchErrorHint(e), "err");
+  } finally {
+    el("searchPartsBtn").disabled = false;
+  }
+}
+
+async function coordsFromFileImages() {
+  if (!pendingImages.length) {
+    setStatus("extractStatus", "先に図面ファイルを選んでください。", "err");
+    return;
+  }
+  setStatus("extractStatus", "座標取得中（図面抽出→交点）…");
+  var hint = (el("partQuery").value || el("dimPart").value || el("part").value || "").trim();
+  var result = await extractFromServer(pendingImages, hint);
+  var dimensions = result.dimensions || {};
+  fillDimensionsUi(dimensions);
+  var converted = DimensionsToCoords.toCoords(dimensions);
+  var pts = DimensionsToCoords.pointsToArrays(converted);
+  if (pts.length < 2) {
+    var w = (converted.warnings || []).join(" / ") || "交点が不足しています";
+    setStatus("extractStatus", w, "err");
+    setStatus("dimStatus", w, "err");
+    return;
+  }
+  lastCoordsResult = {
+    part: converted.part || dimensions.part || "",
+    bendRadius: converted.bendRadius,
+    dimensions: dimensions,
+    points: pts,
+    warnings: converted.warnings || [],
+    model: result.model || "",
+    provider: result.provider || "",
+    source: "file"
+  };
+  loadPoints(lastCoordsResult.part, converted.bendRadius || 0, pts);
+  goView("front");
+  var saved = await saveCurrentResult("file");
+  var msg = "交点 " + pts.length + " 点を取得しました。";
+  if (converted.warnings.length) msg += " " + converted.warnings.join(" / ");
+  if (result.model) msg += " (" + result.model + ")";
+  if (saved && saved.id) msg += " / 保存: " + saved.id;
+  setStatus("extractStatus", msg, converted.warnings.length ? "err" : "ok");
+  setStatus("dimStatus", msg, converted.warnings.length ? "err" : "ok");
+}
+
+async function coordsFromSelectedPart() {
+  if (!selectedPart && !pendingImages.length) {
+    setStatus("extractStatus", "品番を選ぶか、図面ファイルを選んでください。", "err");
+    return;
+  }
+  el("coordsFromPartBtn").disabled = true;
+  try {
+    var loadPart = selectedPart || (el("partQuery").value || el("dimPart").value || el("part").value || "").trim();
+    showCoordLoad(loadPart);
+    if (!selectedPart && pendingImages.length) {
+      await coordsFromFileImages();
+      return;
+    }
+    setStatus("extractStatus", "座標取得中（図面抽出→交点）… " + selectedPart);
+    var res = await fetch(apiUrl("/api/coords-from-part"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ part: selectedPart })
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    if (data.dimensions) fillDimensionsUi(data.dimensions);
+    var pts = data.points || [];
+    if (pts.length < 2) {
+      var w = (data.warnings || []).join(" / ") || "交点が不足しています";
+      setStatus("extractStatus", w, "err");
+      setStatus("dimStatus", w, "err");
+      return;
+    }
+    lastCoordsResult = data;
+    loadPoints(data.part || selectedPart, data.bendRadius || 0, pts);
+    goView("front");
+    var msg = "交点 " + pts.length + " 点を取得しました。";
+    if (data.warnings && data.warnings.length) msg += " " + data.warnings.join(" / ");
+    if (data.model) msg += " (" + data.model + ")";
+    if (data.savedId) {
+      msg += " / 保存: " + data.savedId;
+      refreshSavedList(data.savedId);
+    } else if (data.saveError) {
+      msg += " / 自動保存失敗: " + data.saveError;
+    }
+    setStatus("extractStatus", msg, data.warnings && data.warnings.length ? "err" : "ok");
+    setStatus("dimStatus", msg, data.warnings && data.warnings.length ? "err" : "ok");
+  } catch (e) {
+    setStatus("extractStatus", fetchErrorHint(e), "err");
+  } finally {
+    hideCoordLoad();
+    setCoordsFromPartEnabled();
+  }
+}
+
+var coordLoadTimer = null;
+var coordLoadStarted = 0;
+var COORD_LOAD_STEPS = [0, 4, 9, 16];
+
+function showCoordLoad(part) {
+  var art = el("coordLoadArt");
+  art.innerHTML = "";
+  var imgs = el("previewBox").querySelectorAll("img");
+  var shown = 0;
+  Array.prototype.forEach.call(imgs, function (img) {
+    if (shown >= 3 || !img.src) return;
+    var sheet = document.createElement("div");
+    sheet.className = "cl-sheet";
+    var copy = document.createElement("img");
+    copy.src = img.src;
+    copy.alt = "";
+    var sweep = document.createElement("div");
+    sweep.className = "cl-sweep";
+    sheet.appendChild(copy);
+    sheet.appendChild(sweep);
+    art.appendChild(sheet);
+    shown++;
+  });
+  art.hidden = shown === 0;
+  el("coordLoadPart").textContent = part || "";
+  coordLoadStarted = Date.now();
+  paintCoordLoad();
+  if (coordLoadTimer) clearInterval(coordLoadTimer);
+  coordLoadTimer = setInterval(paintCoordLoad, 250);
+  el("coordLoad").hidden = false;
+  var aside = document.querySelector("aside");
+  var main = document.querySelector("main");
+  if (aside) aside.inert = true;
+  if (main) main.inert = true;
+}
+
+function paintCoordLoad() {
+  var sec = Math.floor((Date.now() - coordLoadStarted) / 1000);
+  var min = Math.floor(sec / 60);
+  var rem = sec % 60;
+  el("coordLoadTime").textContent = (min ? min + " 分 " : "") + rem + " 秒";
+  var items = el("coordLoadSteps").children;
+  var active = 0;
+  for (var i = 0; i < COORD_LOAD_STEPS.length; i++) {
+    if (sec >= COORD_LOAD_STEPS[i]) active = i;
+  }
+  for (var j = 0; j < items.length; j++) {
+    items[j].className = j < active ? "done" : (j === active ? "on" : "");
+  }
+}
+
+function hideCoordLoad() {
+  if (coordLoadTimer) {
+    clearInterval(coordLoadTimer);
+    coordLoadTimer = null;
+  }
+  var node = el("coordLoad");
+  if (node) node.hidden = true;
+  var aside = document.querySelector("aside");
+  var main = document.querySelector("main");
+  if (aside) aside.inert = false;
+  if (main) main.inert = false;
+}
+
+function setStatus(id, text, kind) {
+  var node = el(id);
+  node.textContent = text || "";
+  node.className = "status" + (kind ? " " + kind : "");
+}
+
+function segRowHtml() {
+  return '<tr>' +
+    '<td class="no"></td>' +
+    '<td><input class="axis" type="text" placeholder="+Z"></td>' +
+    '<td><input class="len" type="number" step="0.01"></td>' +
+    '<td><input class="dx" type="number" step="0.01"></td>' +
+    '<td><input class="dy" type="number" step="0.01"></td>' +
+    '<td><input class="dz" type="number" step="0.01"></td>' +
+    '<td class="ref"><input class="reference" type="checkbox"></td>' +
+    '<td><button type="button" class="delSeg" title="削除">×</button></td>' +
+    '</tr>';
+}
+
+function renumberSeg() {
+  var rows = el("segTable").querySelectorAll("tbody tr");
+  for (var i = 0; i < rows.length; i++) rows[i].querySelector(".no").textContent = String(i + 1);
+}
+
+function clearSegTable() {
+  el("segTable").querySelector("tbody").innerHTML = "";
+}
+
+function addSegRow(seg) {
+  var body = el("segTable").querySelector("tbody");
+  body.insertAdjacentHTML("beforeend", segRowHtml());
+  var tr = body.lastElementChild;
+  seg = seg || {};
+  if (seg.axis != null) tr.querySelector(".axis").value = seg.axis;
+  else if (seg.direction != null) tr.querySelector(".axis").value = seg.direction;
+  if (seg.length != null) tr.querySelector(".len").value = seg.length;
+  if (seg.dx != null) tr.querySelector(".dx").value = seg.dx;
+  if (seg.dy != null) tr.querySelector(".dy").value = seg.dy;
+  if (seg.dz != null) tr.querySelector(".dz").value = seg.dz;
+  tr.querySelector(".reference").checked = !!seg.reference;
+  renumberSeg();
+}
+
+function readDimensionsFromUi() {
+  var rows = el("segTable").querySelectorAll("tbody tr");
+  var segments = [];
+  for (var i = 0; i < rows.length; i++) {
+    var tr = rows[i];
+    var axis = tr.querySelector(".axis").value.trim();
+    var length = tr.querySelector(".len").value;
+    var dx = tr.querySelector(".dx").value;
+    var dy = tr.querySelector(".dy").value;
+    var dz = tr.querySelector(".dz").value;
+    segments.push({
+      order: i + 1,
+      axis: axis || null,
+      length: length === "" ? null : Number(length),
+      dx: dx === "" ? null : Number(dx),
+      dy: dy === "" ? null : Number(dy),
+      dz: dz === "" ? null : Number(dz),
+      reference: tr.querySelector(".reference").checked
+    });
+  }
+  return {
+    part: el("dimPart").value.trim(),
+    bendRadius: el("dimR").value === "" ? null : Number(el("dimR").value),
+    nr: el("dimR").value === "" ? null : Number(el("dimR").value),
+    notes: el("dimNotes").value,
+    segments: segments
+  };
+}
+
+function fillDimensionsUi(dim) {
+  dim = DimensionsToCoords.normalizeInput(dim);
+  el("dimPart").value = dim.part || "";
+  el("dimR").value = dim.bendRadius != null ? dim.bendRadius : "";
+  el("dimNotes").value = dim.notes || "";
+  clearSegTable();
+  if (!dim.segments.length) addSegRow({});
+  else dim.segments.forEach(function (s) { addSegRow(s); });
+}
+
+function recalcCoordsFromDimensions() {
+  var dim = readDimensionsFromUi();
+  var converted = DimensionsToCoords.toCoords(dim);
+  var pts = DimensionsToCoords.pointsToArrays(converted);
+  if (pts.length < 2) {
+    setStatus("dimStatus", converted.warnings.join(" / ") || "交点が不足しています", "err");
+    return;
+  }
+  lastCoordsResult = {
+    part: converted.part || dim.part || el("part").value,
+    bendRadius: converted.bendRadius,
+    dimensions: dim,
+    points: pts,
+    warnings: converted.warnings || [],
+    source: "dimEdit"
+  };
+  loadPoints(converted.part || dim.part || el("part").value, converted.bendRadius || 0, pts);
+  var msg = "交点 " + pts.length + " 点を再計算しました。";
+  if (converted.warnings.length) msg += " " + converted.warnings.join(" / ");
+  setStatus("dimStatus", msg, converted.warnings.length ? "err" : "ok");
+}
+
+var previewUrls = [];
+
+function setPreviewLargeEnabled() {
+  el("previewLargeBtn").disabled = !previewUrls.length;
+}
+
+function showPreviews(dataUrls) {
+  previewUrls = (dataUrls || []).slice();
+  var box = el("previewBox");
+  box.innerHTML = "";
+  previewUrls.forEach(function (url) {
+    var img = document.createElement("img");
+    img.src = url;
+    img.alt = "図面プレビュー";
+    img.title = "クリックで大画面";
+    img.style.cursor = "pointer";
+    img.addEventListener("click", openPreviewLightbox);
+    box.appendChild(img);
+  });
+  setPreviewLargeEnabled();
+}
+
+function openPreviewLightbox() {
+  if (!previewUrls.length) return;
+  var body = el("previewLightboxBody");
+  body.innerHTML = "";
+  previewUrls.forEach(function (url) {
+    var img = document.createElement("img");
+    img.src = url;
+    img.alt = "図面";
+    body.appendChild(img);
+  });
+  el("previewLightbox").classList.add("open");
+  el("previewLightbox").setAttribute("aria-hidden", "false");
+}
+
+function closePreviewLightbox() {
+  el("previewLightbox").classList.remove("open");
+  el("previewLightbox").setAttribute("aria-hidden", "true");
+  el("previewLightboxBody").innerHTML = "";
+}
+
+function fileToDataUrl(file) {
+  return new Promise(function (resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function () { resolve(reader.result); };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function canvasToJpegDataUrl(canvas, quality) {
+  return canvas.toDataURL("image/jpeg", quality == null ? 0.92 : quality);
+}
+
+async function pdfToImages(file) {
+  if (!window["pdfjsLib"]) throw new Error("pdf.js を読み込めませんでした");
+  var buf = await file.arrayBuffer();
+  var pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  var pages = Math.min(pdf.numPages, 3);
+  var out = [];
+  for (var p = 1; p <= pages; p++) {
+    var page = await pdf.getPage(p);
+    var base = page.getViewport({ scale: 1 });
+    var scale = Math.min(2.2, 1800 / Math.max(base.width, base.height));
+    var viewport = page.getViewport({ scale: scale });
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+    out.push(canvasToJpegDataUrl(canvas, 0.9));
+  }
+  return out;
+}
+
+function dataUrlToImagePayload(dataUrl) {
+  var m = String(dataUrl).match(/^data:([^;]+);base64,(.+)$/);
+  if (!m) throw new Error("画像データが不正です");
+  return { mediaType: m[1], data: m[2], preview: dataUrl };
+}
+
+async function prepareImagesFromFile(file) {
+  var urls;
+  if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+    urls = await pdfToImages(file);
+  } else {
+    urls = [await fileToDataUrl(file)];
+  }
+  return urls.map(dataUrlToImagePayload);
+}
+
+async function extractFromServer(images, partHint) {
+  var res = await fetch(apiUrl("/api/extract"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      partHint: partHint || "",
+      images: images.map(function (img) {
+        return { mediaType: img.mediaType, data: img.data };
+      })
+    })
+  });
+  var data = await res.json();
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+el("addSeg").addEventListener("click", function () {
+  addSegRow({});
+  recalcCoordsFromDimensions();
+});
+
+el("segTable").addEventListener("input", function () {
+  recalcCoordsFromDimensions();
+});
+el("segTable").addEventListener("change", function () {
+  recalcCoordsFromDimensions();
+});
+el("dimR").addEventListener("input", recalcCoordsFromDimensions);
+el("dimPart").addEventListener("change", function () {
+  el("part").value = el("dimPart").value;
+  redrawNumbers();
+});
+
+el("segTable").addEventListener("click", function (ev) {
+  if (!ev.target.classList.contains("delSeg")) return;
+  var rows = el("segTable").querySelectorAll("tbody tr");
+  if (rows.length <= 1) return;
+  ev.target.closest("tr").remove();
+  renumberSeg();
+  recalcCoordsFromDimensions();
+});
+
+(async function checkApiHealth() {
+  try {
+    var res = await fetch(apiUrl("/api/health"));
+    var data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
+    if (!data.hasOdbc) {
+      setStatus("extractStatus", "サーバーは起動中ですが IBMI_ODBC 未設定です。.env を確認してください。", "err");
+    }
+  } catch (e) {
+    setStatus("extractStatus", fetchErrorHint(e), "err");
+  }
+})();
+
+el("searchPartsBtn").addEventListener("click", searchParts);
+el("partQuery").addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter") {
+    ev.preventDefault();
+    searchParts();
+  }
+});
+el("partCandidates").addEventListener("click", function (ev) {
+  var li = ev.target.closest("li");
+  if (!li || !li.dataset.part) return;
+  selectPart(li.dataset.part);
+});
+el("coordsFromPartBtn").addEventListener("click", coordsFromSelectedPart);
+el("previewLargeBtn").addEventListener("click", openPreviewLightbox);
+el("previewLightboxClose").addEventListener("click", closePreviewLightbox);
+el("previewLightbox").addEventListener("click", function (ev) {
+  if (ev.target === el("previewLightbox")) closePreviewLightbox();
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape") closePreviewLightbox();
+});
+
+el("drawingFile").addEventListener("change", async function () {
+  var file = el("drawingFile").files[0];
+  pendingImages = [];
+  selectedPart = "";
+  setCoordsFromPartEnabled();
+  previewUrls = [];
+  el("previewBox").innerHTML = "";
+  setPreviewLargeEnabled();
+  if (!file) return;
+  try {
+    setStatus("extractStatus", "プレビュー作成中…");
+    pendingImages = await prepareImagesFromFile(file);
+    setCoordsFromPartEnabled();
+    showPreviews(pendingImages.map(function (x) { return x.preview; }));
+    setStatus("extractStatus", pendingImages.length + " ページを準備しました。座標取得できます。", "ok");
+  } catch (e) {
+    setStatus("extractStatus", e.message || String(e), "err");
+  }
+});
+
+el("deleteSavedBtn").addEventListener("click", deleteSelectedSaved);
+el("savedSelect").addEventListener("change", function () {
+  if (el("savedSelect").value) loadSelectedSaved();
+});
+
+refreshSavedList();
+
+addSegRow({});
+
+el("pts").addEventListener("input", redrawNumbers);
+el("nr").addEventListener("input", redrawNumbers);
+el("drawingR").addEventListener("input", redrawNumbers);
+el("part").addEventListener("input", redrawNumbers);
+el("useR").addEventListener("change", redrawNumbers);
+el("add").addEventListener("click", function () {
+  addPoint(0, 0, 0, el("drawingR").value || 0);
+  redrawNumbers();
+});
+el("printBtn").addEventListener("click", function () { window.print(); });
+el("pts").addEventListener("click", function (ev) {
+  var tr = ev.target.closest("tr");
+  var body = el("pts").querySelector("tbody");
+  if (!tr || tr.parentElement !== body) return;
+  var rows = body.querySelectorAll("tr");
+  var idx = Array.prototype.indexOf.call(rows, tr);
+  if (ev.target.classList.contains("del")) {
+    if (rows.length <= 2) return;
+    tr.remove();
+    if (picked === idx) picked = -1;
+    else if (picked > idx) picked -= 1;
+    renumber();
+    paintPickedRows();
+    redrawNumbers();
+    return;
+  }
+  if (ev.target.closest("button")) return;
+  if (idx >= 0) setPicked(idx);
+});
+
+var canvas = el("view");
+var ctx = canvas.getContext("2d");
+
+function resize() {
+  var dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, canvas.clientWidth) * dpr;
+  canvas.height = Math.max(1, canvas.clientHeight) * dpr;
+  draw();
+}
+window.addEventListener("resize", resize);
+
+var markerScreen = [];
+var ZOOM_MIN = 0.25;
+var ZOOM_MAX = 8;
+
+function wrapAngle(a) {
+  var t = Math.PI * 2;
+  while (a > Math.PI) a -= t;
+  while (a < -Math.PI) a += t;
+  return a;
+}
+
+function project(p, cx, cy, scale, view) {
+  var v = view || cam;
+  var x = p.x, y = p.y, z = p.z;
+  var yaw = v.yaw, pitch = v.pitch;
+  var cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+  var xz = x * cyaw - z * syaw;
+  var zz = x * syaw + z * cyaw;
+  var cp = Math.cos(pitch), sp = Math.sin(pitch);
+  var yy = y * cp - zz * sp;
+  var zz2 = y * sp + zz * cp;
+  var dist = v.dist == null ? cam.dist : v.dist;
+  var f = v.ortho ? 1 : dist / (dist + zz2);
+  var zoom = v.zoom == null ? 1 : v.zoom;
+  var panX = v.panX || 0;
+  var panY = v.panY || 0;
+  var roll = v.roll || 0;
+  var cr = Math.cos(roll), sr = Math.sin(roll);
+  var rx = xz * f * scale * zoom;
+  var uy = yy * f * scale * zoom;
+  /* 正の roll は PDF の右回転。上は右へ、右は下へ移る。 */
+  var rx2 = rx * cr + uy * sr;
+  var uy2 = -rx * sr + uy * cr;
+  return {
+    sx: cx + rx2 + panX,
+    sy: cy - uy2 + panY,
+    depth: zz2
+  };
+}
+
+function frameFromShape() {
+  var pts = shape.markers;
+  var cx0 = 0, cy0 = 0, cz0 = 0;
+  var n = pts.length;
+  for (var i = 0; i < n; i++) {
+    cx0 += pts[i].x; cy0 += pts[i].y; cz0 += pts[i].z;
+  }
+  cx0 /= n; cy0 /= n; cz0 /= n;
+  var span = 1;
+  for (i = 0; i < n; i++) {
+    span = Math.max(span, Math.hypot(pts[i].x - cx0, pts[i].y - cy0, pts[i].z - cz0));
+  }
+  return { cx0: cx0, cy0: cy0, cz0: cz0, span: span };
+}
+
+function fitZoomFor(view, cw, ch) {
+  if (!shape || !shape.path || shape.path.length < 2 || cw < 2 || ch < 2) return cam.zoom || 1;
+  var frame = frameFromShape();
+  var scale = Math.min(cw, ch) * 0.38 / frame.span;
+  var probe = {
+    yaw: view.yaw, pitch: view.pitch, roll: view.roll || 0, dist: cam.dist,
+    panX: 0, panY: 0, zoom: 1, ortho: !!view.ortho
+  };
+  var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  var list = shape.path;
+  for (var i = 0; i < list.length; i++) {
+    var q = project({
+      x: list[i].x - frame.cx0,
+      y: list[i].y - frame.cy0,
+      z: list[i].z - frame.cz0
+    }, cw / 2, ch / 2, scale, probe);
+    if (q.sx < minX) minX = q.sx;
+    if (q.sy < minY) minY = q.sy;
+    if (q.sx > maxX) maxX = q.sx;
+    if (q.sy > maxY) maxY = q.sy;
+  }
+  var hx = Math.max(cw / 2 - minX, maxX - cw / 2, 1);
+  var hy = Math.max(ch / 2 - minY, maxY - ch / 2, 1);
+  var z = Math.min((cw * 0.38) / hx, (ch * 0.38) / hy);
+  if (!isFinite(z) || z <= 0) return 1;
+  return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+}
+
+function stopCamAnim() { camToken++; }
+
+function syncOrthoButton() {
+  var btn = el("orthoBtn");
+  btn.classList.toggle("active", !!cam.ortho);
+  btn.setAttribute("aria-pressed", cam.ortho ? "true" : "false");
+}
+
+function setActiveView(id) {
+  var buttons = document.querySelectorAll(".viewbar button[data-view]");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].classList.toggle("active", buttons[i].getAttribute("data-view") === id);
+  }
+}
+
+function clearViewActive() {
+  setActiveView("");
+}
+
+function matchActiveView() {
+  var ids = ["front", "back", "top", "bottom", "left", "right"];
+  for (var i = 0; i < ids.length; i++) {
+    var v = VIEWS[ids[i]];
+    if (Math.abs(wrapAngle(cam.yaw - v.yaw)) < 0.03 &&
+        Math.abs(cam.pitch - v.pitch) < 0.03 &&
+        !!cam.ortho === !!v.ortho) {
+      setActiveView(ids[i]);
+      return;
+    }
+  }
+  setActiveView("");
+}
+
+function animateTo(target) {
+  var token = ++camToken;
+  var from = {
+    yaw: cam.yaw,
+    pitch: cam.pitch,
+    roll: cam.roll || 0,
+    panX: cam.panX,
+    panY: cam.panY,
+    zoom: cam.zoom
+  };
+  var yawDelta = wrapAngle(target.yaw - from.yaw);
+  var rollDelta = (target.roll || 0) - from.roll;
+  cam.ortho = !!target.ortho;
+  syncOrthoButton();
+  var t0 = performance.now();
+  function step(now) {
+    if (token !== camToken) return;
+    var t = Math.min(1, (now - t0) / 300);
+    var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    cam.yaw = from.yaw + yawDelta * e;
+    cam.pitch = from.pitch + (target.pitch - from.pitch) * e;
+    cam.roll = from.roll + rollDelta * e;
+    cam.panX = from.panX + (target.panX - from.panX) * e;
+    cam.panY = from.panY + (target.panY - from.panY) * e;
+    cam.zoom = from.zoom + (target.zoom - from.zoom) * e;
+    if (t === 1) {
+      cam.yaw = wrapAngle(target.yaw);
+      cam.pitch = target.pitch;
+      cam.roll = wrapAngle(target.roll || 0);
+      if (rollGoal != null && Math.abs(wrapAngle((target.roll || 0) - rollGoal)) < 1e-4) rollGoal = cam.roll;
+      cam.panX = target.panX;
+      cam.panY = target.panY;
+      cam.zoom = target.zoom;
+      matchActiveView();
+    }
+    draw();
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function goView(id) {
+  var v = VIEWS[id];
+  if (!v) return;
+  stopCamAnim();
+  rollGoal = 0;
+  var target = {
+    yaw: v.yaw,
+    pitch: v.pitch,
+    roll: 0,
+    panX: 0,
+    panY: 0,
+    zoom: 1,
+    ortho: v.ortho
+  };
+  target.zoom = fitZoomFor(target, canvas.clientWidth, canvas.clientHeight);
+  setActiveView(id);
+  animateTo(target);
+}
+
+function turnRoll(sign) {
+  if (rollGoal == null) rollGoal = cam.roll || 0;
+  rollGoal += sign * (Math.PI / 2);
+  var target = {
+    yaw: cam.yaw,
+    pitch: cam.pitch,
+    roll: rollGoal,
+    panX: 0,
+    panY: 0,
+    zoom: 1,
+    ortho: cam.ortho
+  };
+  target.zoom = fitZoomFor(target, canvas.clientWidth, canvas.clientHeight);
+  animateTo(target);
+}
+
+function fitView() {
+  stopCamAnim();
+  var target = {
+    yaw: cam.yaw,
+    pitch: cam.pitch,
+    roll: rollGoal == null ? (cam.roll || 0) : rollGoal,
+    panX: 0,
+    panY: 0,
+    zoom: fitZoomFor(cam, canvas.clientWidth, canvas.clientHeight),
+    ortho: cam.ortho
+  };
+  animateTo(target);
+}
+
+function paintPickedRows() {
+  var rows = el("pts").querySelectorAll("tbody tr");
+  if (picked >= rows.length) picked = -1;
+  for (var k = 0; k < rows.length; k++) rows[k].classList.toggle("picked", k === picked);
+}
+
+function setPicked(i) {
+  var rows = el("pts").querySelectorAll("tbody tr");
+  if (i < 0 || i >= rows.length) i = -1;
+  picked = i;
+  paintPickedRows();
+  if (i >= 0 && rows[i]) rows[i].scrollIntoView({ block: "nearest" });
+  draw();
+}
+
+function v3cross(a, b) {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x
+  };
+}
+
+function arcMid(b) {
+  var a = b.phi / 2;
+  var c = Math.cos(a), s = Math.sin(a);
+  var w = v3cross(b.axis, b.start);
+  return {
+    x: b.center.x + b.start.x * c + w.x * s,
+    y: b.center.y + b.start.y * c + w.y * s,
+    z: b.center.z + b.start.z * c + w.z * s
+  };
+}
+
+function segEnd(i, side, pts, bends) {
+  if (!pts[i]) return null;
+  var b = bends[i];
+  if (b && isFinite(b.setback)) {
+    if (side === "out" && b.tOut) return b.tOut;
+    if (side === "in" && b.tIn) return b.tIn;
+  }
+  return pts[i];
+}
+
+function drawTag(text, x, y) {
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(243,240,234,0.95)";
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = "#1d1a16";
+  ctx.fillText(text, x, y);
+}
+
+function labelHitsPoint(x, y, pj, pts) {
+  for (var i = 0; i < pts.length; i++) {
+    var m = pj(pts[i]);
+    if (Math.hypot(m.sx - x, m.sy - y) < 20) return true;
+  }
+  return false;
+}
+
+function drawDimLabels(pj) {
+  var rows = shape.rows || [];
+  var bends = shape.bends || [];
+  var pts = shape.markers || [];
+  ctx.save();
+  ctx.font = "12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  var s, a, b, pa, pb, dx, dy, sl, ox, oy;
+  for (s = 0; s < rows.length; s++) {
+    if (!isFinite(rows[s].est)) continue;
+    a = segEnd(s, "out", pts, bends);
+    b = segEnd(s + 1, "in", pts, bends);
+    if (!a || !b) continue;
+    pa = pj(a);
+    pb = pj(b);
+    dx = pb.sx - pa.sx;
+    dy = pb.sy - pa.sy;
+    sl = Math.hypot(dx, dy);
+    if (sl < 36) continue;
+    ox = -dy / sl * 14;
+    oy = dx / sl * 14;
+    var lx = (pa.sx + pb.sx) / 2 + ox;
+    var ly = (pa.sy + pb.sy) / 2 + oy;
+    if (labelHitsPoint(lx, ly, pj, pts)) {
+      lx = (pa.sx + pb.sx) / 2 - ox;
+      ly = (pa.sy + pb.sy) / 2 - oy;
+    }
+    if (labelHitsPoint(lx, ly, pj, pts)) continue;
+    drawTag(fmt(rows[s].est), lx, ly);
+  }
+  for (var i = 1; i <= pts.length - 2; i++) {
+    var bend = bends[i];
+    if (!bend || !isFinite(bend.phi)) continue;
+    var deg = bend.phi * 57.296;
+    if (Math.abs(deg) < 0.5) continue;
+    var pos = pts[i];
+    var ax = 8, ay = 12;
+    if (bend.center && bend.start && bend.axis && isFinite(bend.setback)) {
+      pos = arcMid(bend);
+      var cpt = pj(bend.center);
+      var q0 = pj(pos);
+      var vx = q0.sx - cpt.sx, vy = q0.sy - cpt.sy;
+      var vl = Math.hypot(vx, vy) || 1;
+      ax = vx / vl * 22;
+      ay = vy / vl * 22;
+    }
+    var q = pj(pos);
+    var tin = bend.tIn ? pj(bend.tIn) : q;
+    var tout = bend.tOut ? pj(bend.tOut) : q;
+    if (Math.hypot(tout.sx - tin.sx, tout.sy - tin.sy) < 18) continue;
+    var bx = q.sx + ax;
+    var by = q.sy + ay;
+    if (labelHitsPoint(bx, by, pj, pts)) {
+      bx = q.sx + ax * 1.8;
+      by = q.sy + ay * 1.8;
+    }
+    if (labelHitsPoint(bx, by, pj, pts)) continue;
+    drawTag(fmt(deg) + "°", bx, by);
+  }
+  ctx.restore();
+}
+
+function draw() {
+  var dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var cw = canvas.clientWidth, ch = canvas.clientHeight;
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.fillStyle = "#f3f0ea";
+  ctx.fillRect(0, 0, cw, ch);
+  markerScreen = [];
+  if (!shape || !shape.path || shape.path.length < 2) return;
+
+  var pts = shape.markers;
+  var frame = frameFromShape();
+  var scale = Math.min(cw, ch) * 0.38 / frame.span;
+
+  function pj(p) {
+    return project({
+      x: p.x - frame.cx0,
+      y: p.y - frame.cy0,
+      z: p.z - frame.cz0
+    }, cw / 2, ch / 2, scale);
+  }
+
+  function poly(list, color, width, dash) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    var q = pj(list[0]);
+    ctx.moveTo(q.sx, q.sy);
+    for (var k = 1; k < list.length; k++) {
+      q = pj(list[k]);
+      ctx.lineTo(q.sx, q.sy);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  var axisLen = frame.span * 0.45;
+  var origin = { x: pts[0].x, y: pts[0].y, z: pts[0].z };
+  var axes = [
+    [{ x: origin.x, y: origin.y, z: origin.z }, { x: origin.x + axisLen, y: origin.y, z: origin.z }, "#a33", "X"],
+    [{ x: origin.x, y: origin.y, z: origin.z }, { x: origin.x, y: origin.y + axisLen, z: origin.z }, "#2a7a3a", "Y"],
+    [{ x: origin.x, y: origin.y, z: origin.z }, { x: origin.x, y: origin.y, z: origin.z + axisLen }, "#2458a8", "Z"]
+  ];
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.font = "12px sans-serif";
+  for (var i = 0; i < axes.length; i++) {
+    var a = pj(axes[i][0]), b = pj(axes[i][1]);
+    ctx.strokeStyle = axes[i][2];
+    ctx.beginPath();
+    ctx.moveTo(a.sx, a.sy);
+    ctx.lineTo(b.sx, b.sy);
+    ctx.stroke();
+    ctx.fillStyle = axes[i][2];
+    ctx.fillText(axes[i][3], b.sx + 4, b.sy - 4);
+  }
+  ctx.restore();
+
+  poly(pts, "#7d8b99", 1, [4, 4]);
+
+  var run = [shape.path[0]];
+  var kind = shape.path[0].kind;
+  for (i = 1; i < shape.path.length; i++) {
+    if (shape.path[i].kind !== kind) {
+      poly(run, kind === "arc" ? "#c47a2a" : "#8c3d1e", kind === "arc" ? 3.5 : 2.5);
+      run = [run[run.length - 1], shape.path[i]];
+      kind = shape.path[i].kind;
+    } else {
+      run.push(shape.path[i]);
+    }
+  }
+  poly(run, kind === "arc" ? "#c47a2a" : "#8c3d1e", kind === "arc" ? 3.5 : 2.5);
+
+  drawDimLabels(pj);
+
+  ctx.font = "12px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#1d1a16";
+  markerScreen = [];
+  for (i = 0; i < pts.length; i++) {
+    var m = pj(pts[i]);
+    markerScreen.push(m);
+    var on = i === picked;
+    ctx.beginPath();
+    ctx.arc(m.sx, m.sy, on ? 6 : 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = on ? "#8c3d1e" : "#1d1a16";
+    ctx.fill();
+    if (on) {
+      ctx.strokeStyle = "#8c3d1e";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(m.sx, m.sy, 10, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#1d1a16";
+    ctx.fillText(String(i + 1), m.sx + 6, m.sy - 6);
+  }
+}
+
+function pickAt(clientX, clientY) {
+  var rect = canvas.getBoundingClientRect();
+  var x = clientX - rect.left;
+  var y = clientY - rect.top;
+  var best = -1;
+  var bestD = 10;
+  for (var i = 0; i < markerScreen.length; i++) {
+    var d = Math.hypot(markerScreen[i].sx - x, markerScreen[i].sy - y);
+    if (d < bestD) {
+      best = i;
+      bestD = d;
+    }
+  }
+  setPicked(best);
+}
+
+var dragging = null;
+canvas.addEventListener("pointerdown", function (ev) {
+  stopCamAnim();
+  rollGoal = null;
+  canvas.setPointerCapture(ev.pointerId);
+  dragging = {
+    x: ev.clientX, y: ev.clientY, button: ev.button,
+    yaw: cam.yaw, pitch: cam.pitch, panX: cam.panX, panY: cam.panY,
+    moved: false
+  };
+});
+canvas.addEventListener("pointermove", function (ev) {
+  if (!dragging) return;
+  var dx = ev.clientX - dragging.x;
+  var dy = ev.clientY - dragging.y;
+  if (Math.hypot(dx, dy) > 3) dragging.moved = true;
+  if (dragging.button === 2 || ev.shiftKey) {
+    cam.panX = dragging.panX + dx;
+    cam.panY = dragging.panY + dy;
+  } else {
+    cam.yaw = dragging.yaw + dx * 0.01;
+    cam.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, dragging.pitch + dy * 0.01));
+    clearViewActive();
+  }
+  draw();
+});
+canvas.addEventListener("pointerup", function (ev) {
+  if (!dragging) return;
+  var dx = ev.clientX - dragging.x;
+  var dy = ev.clientY - dragging.y;
+  var wasClick = dragging.button === 0 && !dragging.moved && Math.hypot(dx, dy) < 4;
+  dragging = null;
+  matchActiveView();
+  if (wasClick) pickAt(ev.clientX, ev.clientY);
+});
+canvas.addEventListener("pointercancel", function () { dragging = null; });
+canvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+canvas.addEventListener("wheel", function (ev) {
+  ev.preventDefault();
+  stopCamAnim();
+  rollGoal = null;
+  var factor = ev.deltaY > 0 ? 0.92 : 1.08;
+  cam.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, cam.zoom * factor));
+  draw();
+}, { passive: false });
+
+el("view").parentElement.querySelector(".viewbar").addEventListener("click", function (ev) {
+  var btn = ev.target.closest("button");
+  if (!btn) return;
+  if (btn.id === "fitBtn") { fitView(); return; }
+  if (btn.id === "turnLeftBtn") { turnRoll(-1); return; }
+  if (btn.id === "turnRightBtn") { turnRoll(1); return; }
+  if (btn.id === "orthoBtn") {
+    stopCamAnim();
+    cam.ortho = !cam.ortho;
+    syncOrthoButton();
+    matchActiveView();
+    draw();
+    return;
+  }
+  var id = btn.getAttribute("data-view");
+  if (id) goView(id);
+});
+
+redrawNumbers();
+resize();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "part": "02YE324-00",
+  "partEvidence": "表題欄 図番",
+  "bendRadius": 5,
+  "bendRadiusEvidence": ["指示無き内Rは5", "図面R5"],
+  "bendCount": 3,
+  "nr": 5,
+  "confidence": 1,
+  "notes": "35.7・20・45.8 が主軸方向、9.7 が途中の下り、29.4 が直角折れ。(22.5) はラベル位置のため点にしない。",
+  "segments": [
+    {
+      "order": 1,
+      "axis": "+Z",
+      "length": 35.7,
+      "reference": false,
+      "view": "側面",
+      "evidence": "35.7"
+    },
+    {
+      "order": 2,
+      "dx": 0,
+      "dy": 9.7,
+      "dz": 20,
+      "reference": false,
+      "view": "側面",
+      "evidence": "下り9.7 と直線20"
+    },
+    {
+      "order": 3,
+      "axis": "+Z",
+      "length": 45.8,
+      "reference": false,
+      "view": "側面",
+      "evidence": "45.8"
+    },
+    {
+      "order": 4,
+      "axis": "+X",
+      "length": 29.4,
+      "reference": false,
+      "view": "平面",
+      "evidence": "29.4"
+    },
+    {
+      "order": 5,
+      "length": 22.5,
+      "reference": true,
+      "view": "平面",
+      "evidence": "(22.5) ラベル位置"
+    }
+  ],
+  "ignored": [
+    { "text": "125.8", "reason": "外形総長" }
+  ],
+  "unreadable": []
+}

@@ -1,0 +1,16 @@
+{
+  "name": "cable3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "セミリジッド曲げ完成形ビューアと図面寸法抽出",
+  "scripts": {
+    "start": "node server.js",
+    "eval": "node eval-fixtures.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "odbc": "^2.4.9"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "part": "02YE104-00",
+  "partEvidence": "表題欄 図番",
+  "bendRadius": 10,
+  "bendRadiusEvidence": ["指示無き内Rは10"],
+  "bendCount": 3,
+  "nr": 10,
+  "confidence": 1,
+  "notes": "19.3=56.4-37.1、終端Z=-0.6 は 47.3-47.9。括弧寸法は reference。",
+  "segments": [
+    {
+      "order": 1,
+      "axis": "+Z",
+      "length": 47.3,
+      "reference": false,
+      "view": "側面",
+      "evidence": "47.3"
+    },
+    {
+      "order": 2,
+      "dx": 19.3,
+      "dy": 53,
+      "dz": 0,
+      "length": 56.405,
+      "angleDeg": 70,
+      "reference": false,
+      "view": "平面/側面",
+      "evidence": "53 と 19.3(=56.4-37.1)"
+    },
+    {
+      "order": 3,
+      "axis": "-X",
+      "length": 56.4,
+      "reference": false,
+      "view": "平面",
+      "evidence": "37.1 と参考(56.4)から経路長 56.4"
+    },
+    {
+      "order": 4,
+      "axis": "-Z",
+      "length": 47.9,
+      "reference": false,
+      "view": "側面",
+      "evidence": "47.9"
+    },
+    {
+      "order": 5,
+      "length": 56.4,
+      "reference": true,
+      "view": "平面",
+      "evidence": "(56.4) 参考"
+    }
+  ],
+  "ignored": [
+    { "text": "154.7", "reason": "外形全長" },
+    { "text": "4.5", "reason": "端末加工" }
+  ],
+  "unreadable": []
+}
